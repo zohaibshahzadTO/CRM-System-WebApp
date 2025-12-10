@@ -1,147 +1,263 @@
 # Customer Relationship Management (CRM) System
 
-It's a system that manages customer interactions and data throughout the customer life-cycle between the customer and the company across different channels. For this project, we are going to build a custom CRM in PHP and MySQL, which a sales team can use to track customers through the entire sales cycle.
+A web-based CRM system built with PHP and MySQL that helps sales teams track customers through the entire sales cycle. This system allows salespeople to manage leads, opportunities, tasks, and customer relationships efficiently.
 
-In the end, we want to build this CRM system in such a way that salespeople can do the following:
+## Features
 
-<ul>
-  <li>Access their tasks</li>
-  <li>View their Tasks</li>
-  <li>Create new tasks for each lead</li>
-  <li>Create new opportunities</li>
-  <li>Close a sale</li>
-</ul>
+### For Salespeople:
+- Access and manage tasks
+- View and track leads
+- Create new tasks for each lead
+- Manage opportunities
+- Track closed sales (Customers/Won)
 
-Moreover, we want Sales Managers to be able to do the following:
+### For Sales Managers:
+- Manage all customers
+- Manage sales team
+- View current sales activities
+- Access sales pipeline reports
 
-<ul>
-  <li>Manage all customers</li>
-  <li>Manage their sales team</li>
-  <li>View current sales activities</li>
-</ul>
+## System Architecture
 
-# Building Blocks of the CRM
+### Building Blocks
 
-Here is a list of the essential components of the CRM:
+- **Leads**: Initial contacts and prospects
+- **Accounts**: Information about companies you do business with
+- **Contact**: Information about people you know and work with
+- **Opportunities**: Qualified leads ready for conversion
+- **Activities**: Tasks, meetings, phone calls, emails, and other customer interactions
+- **Sales**: Sales team management
+- **Dashboard**: Key information at a glance with drill-down capabilities
 
-<b>Leads: initial contacts</b>
+## Technology Stack
 
-<b>Accounts: Information about the companies you do business with</b>
+- **PHP 8.4** with Apache
+- **MySQL 8.0**
+- **phpGrid Lite** - Datagrid library for CRUD operations
+- **Docker** - Containerized deployment
+- **Composer** - Dependency management
 
-<b>Contact: Information about the people you know and work with. Usually, one account has many contacts</b>
+## Prerequisites
 
-<b>Opportunities: Qualified leads</b>
+- Docker and Docker Compose installed on your system
+- Git (to clone the repository)
 
-<b>Activities: Tasks, meetings, phone calls, emails and any other activities that allow you to interact with customers</b>
+## Quick Start with Docker
 
-<b>Sales: Your sales team</b>
+The project is configured to run using Docker Compose, which sets up both the web server and database automatically.
 
-<b>Dashboard: CRM dashboards are much more than just eye candy. They should deliver key information at a glance and provide links to drill down for more details.</b>
+### 1. Clone the Repository
 
-<b>Login: Salespeople and managers have different roles in the system. Managers have access to reports and sales pipeline information.</b>
+```bash
+git clone <repository-url>
+cd CRM-System-WebApp
+```
 
-# System Requirements
+### 2. Start the Application
 
-<li><b>PHP 5.3+</b></li>
-<li><b>MySQL or MariaDB</b></li>
-<li><b>phpGrid</b></li>
+```bash
+docker-compose up -d
+```
 
-# Creating the CRM Database
+This command will:
+- Build the PHP 8.4 Apache container
+- Start MySQL 8.0 database container
+- Automatically import the database schema from `database/install.sql`
+- Make the application available at `http://localhost:8080`
 
-Our main tables for the CRM database are the following:
+### 3. Access the Application
 
-<li><b>contact - contains basic customer data</b></li>
-<li><b>notes - holds information collection from Contact by sales people.</b></li>
-<li><b>users - information about sales people</b></li>
+Open your browser and navigate to:
+```
+http://localhost:8080
+```
 
-The Contact table contains basic customer information including names, company addresses, project information, and so forth.
+The application will redirect to the Tasks page by default.
 
-The Notes table stores all sales activity information such as meetings and phone calls.
+### 4. Stop the Application
 
-The Users table holds login information about users of the system such as usernames and passwords. Users can also have roles, such as Sales or Manager.
+```bash
+docker-compose down
+```
 
-All other tables are lookup tables to join to the three main relational database tables.
+To also remove volumes (this will delete the database data):
+```bash
+docker-compose down -v
+```
 
-- contact_status — contains contact status such as Lead and Opportunity. Each indicates a different stage in a typical sales cycle
+## Docker Configuration
 
-- task_status — the task status can be either Pending or Completed
+### Services
 
-- user_status — a sale person can be Active or Inactive
+The `docker-compose.yml` file defines two services:
 
-- todo_type — a type of task either Task or Meeting
+1. **web** - PHP 8.4 with Apache
+   - Port: `8080:80`
+   - Container name: `crm_web`
+   - Automatically installs Composer dependencies
+   - Mounts project files for live development
 
-- todo_desc — description of a task such as Follow Up Email, Phone Call, and Conference etc.
+2. **db** - MySQL 8.0
+   - Port: `3306:3306`
+   - Container name: `crm_db`
+   - Database: `custom_crm`
+   - User: `crm_user`
+   - Password: `crm_password`
+   - Root password: `rootpassword`
 
-- roles — a user can be either a Sales Rep or a Manager
+### Environment Variables
 
-# Database Schema Diagram
+The web container uses:
+- `APACHE_DOCUMENT_ROOT=/var/www/html`
+- `DOCKER_ENV=true` (enables Docker-specific configuration)
 
-A database schema is the structure that represents the logical view such as tables, views, or primary and foreign keys of the entire database. We generated this database table diagram via MySQL Workbench. A database schema includes entities and the relationship among them.
+### Volumes
 
-It is a good practice to have one primary key for each table in a relational database. A primary key is a unique identifier for each record. It can be the social security number (SSN), vehicle identification number (VIN), or auto-increment number. This is a unique number that is generated when a new record is inserted into a table.
+- Project files are mounted for live code changes
+- Database data is persisted in a Docker volume
+- Vendor directories are mounted separately
 
-Below is the database diagram of our simple CRM. The key symbol in each table represents the table primary key:
+## Database Structure
 
-![alt text](https://github.com/Hollow27/CRM-System-WebApp/blob/master/database/database%20table%20diagram.png)
+### Main Tables
 
+- **contact** - Contains basic customer data (names, company addresses, project information)
+- **notes** - Stores all sales activity information (meetings, phone calls, tasks)
+- **users** - Holds login information and user roles (Sales Rep or Manager)
 
+### Lookup Tables
 
-# install.sql
+- **contact_status** - Contact statuses (Lead, Opportunity, Customer/Won)
+- **task_status** - Task statuses (Pending, Completed)
+- **user_status** - User statuses (Active, Inactive)
+- **todo_type** - Task types (Task, Meeting)
+- **todo_desc** - Task descriptions (Follow Up Email, Phone Call, Conference, etc.)
+- **roles** - User roles (Sales Rep, Manager)
 
-After understanding the database table structure, you can download the "install.sql" script in the db folder in this github repository and use either MySQL Workbench or Sequel Pro to run the SQL script. If you're using MySQL Workbench like I did, first establish a connection to database and create a new database schema (eg. crm_database). Run the "install.sql" script and click on "Data import" to dump the contents of the "install.sql" file into the new database schema (crm_database) you created. After the data dump, now go on the "database" tab on the program and click on "reverse engineer". After reverse engineering the sql script, the program will generate the database table diagram that you saw above as well as the primary and foreign keys of the db.
+### Database Schema
 
-# phpGrid Setup
+A database schema diagram is available in the `database` folder. The diagram shows all tables, relationships, primary keys, and foreign keys.
 
-Our CRM contains many datagrids. The datagrid is a spreadsheet-like data table that displays rows and columns representing records and fields from the database table. The datagrid gives the end-user ability to read and write to database tables on a webpage. We can use a datagrid tool from phpGrid. We use a tool instead of building them from scratch because developing the datagrid is usually tedious and error-prone. The datagrid library will handle all internal database CRUD (Create, Remove, Update, and Delete) operations for us with better and faster results with little code. To install phpGrid, follow these steps:
+## CRM Main Pages
 
-1.) Unzip the phpGrid download file.
+The application consists of four main pages, each representing a different stage in the sales cycle:
 
-2.) Upload the phpGrid_lite folder to the phpGrid folder.
+1. **Tasks** (`/sales/tasks.php`)
+   - Displays all tasks and activities
+   - Allows creating, editing, and managing tasks
+   - Uses the Notes table for data storage
 
-3.) Complete the installation by configuring the conf.php file.
+2. **Leads** (`/sales/leads.php`)
+   - Shows initial contacts (Status = 1)
+   - Filtered by sales representative
+   - Each lead can have multiple associated notes
 
-Before we begin coding, we must specify the database information in conf.php, the phpGrid configuration file. Here is an example of database connection settings. We have to change the database name in "PHPGRID_DB_NAME" from "sampledb" to "custom_crm".
+3. **Opportunities** (`/sales/opportunity.php`)
+   - Displays qualified leads (Status = 2)
+   - Similar structure to Leads page
+   - Represents leads that have been qualified
 
-The following are connection setting within the conf.php file in the phpGrid zip folder we downloaded:
+4. **Customers / Won** (`/sales/customerwon.php`)
+   - Shows closed sales (Status = 3)
+   - Tracks successful conversions
+   - Can have associated notes for follow-up activities
 
-- PHPGRID_DB_HOSTNAME — web server IP or host name
-- PHPGRID_DB_USERNAME — database user name
-- PHPGRID_DB_PASSWORD — database password
-- PHPGRID_DB_NAME — database name of our CRM
-- PHPGRID_DB_TYPE — type of database
-- PHPGRID_DB_CHARSET — always ‘utf8’ in MySQL
+## phpGrid Configuration
 
+The project uses phpGrid Lite for datagrid functionality. The configuration is automatically handled in Docker environments through `phpGrid_Lite/conf.php`.
 
-# CRM Main Pages
+### Database Connection Settings
 
-- Tasks
-- Leads
-- Opportunities
-- Customers / Won
+The configuration file automatically detects the environment:
+- **Docker**: Uses `db` as hostname with credentials from docker-compose.yml
+- **Local**: Uses `localhost` with default MySQL settings
 
-Each page indicates a different stage in a typical sales cycle.
+Key settings:
+- `PHPGRID_DB_HOSTNAME` - Database host
+- `PHPGRID_DB_USERNAME` - Database username
+- `PHPGRID_DB_PASSWORD` - Database password
+- `PHPGRID_DB_NAME` - Database name (`custom_crm`)
+- `PHPGRID_DB_TYPE` - Database type (`mysqli`)
+- `PHPGRID_DB_CHARSET` - Character set (`utf8mb4`)
 
+## Development
 
-# Tasks Page
+### Project Structure
 
-When a sales team member logged in, the first page he sees is a list of current tasks.
+```
+CRM-System-WebApp/
+├── sales/              # Main application pages
+│   ├── tasks.php       # Tasks management
+│   ├── leads.php       # Leads management
+│   ├── opportunity.php # Opportunities management
+│   └── customerwon.php # Customers/Won management
+├── inc/                # Include files
+│   ├── head.php        # HTML head section
+│   ├── menu.php        # Navigation menu
+│   ├── footer.php      # Footer section
+│   └── template.php    # Template file
+├── css/                # Stylesheets
+├── database/           # Database files
+│   ├── install.sql     # Database schema and initial data
+│   └── *.png           # Database diagram
+├── phpGrid_Lite/       # phpGrid library (do not modify)
+├── Dockerfile          # PHP container configuration
+└── docker-compose.yml  # Docker Compose configuration
+```
 
-As you may recall, our Notes table holds all the sales activity information. We can create a datagrid and populate it from the Notes table using phpGrid.
+### Code Changes
 
-# Leads Page
+Since volumes are mounted, any changes to PHP files will be immediately reflected. Just refresh your browser to see updates.
 
-The leads page contains list of current leads that the sales person is responsible for. Each Lead can have one or many Notes. We will use the phpGrid master-detail feature for that. We also need to use set_query_filter() to display
+### Database Access
 
-# Opportunity Page
+To access the MySQL database directly:
 
-A Lead becomes an Opportunity once it is qualified. The Opportunities page is similar to the Leads page. The only difference is the filtered status code in set_query_filter is Status = 2.
+```bash
+docker exec -it crm_db mysql -u crm_user -pcrm_password custom_crm
+```
 
-# Customers / Won Page
+Or using root:
+```bash
+docker exec -it crm_db mysql -u root -prootpassword custom_crm
+```
 
-Customers/Won has the Status = 3. Similar to Leads and Opportunities, Customers/Won can also have Notes.
+## Troubleshooting
 
-# Manager Dashboard
+### Port Already in Use
 
-The sales manager will have access to all records in the sales pipeline as well as the ability to manage sales team and customer data.
+If port 8080 is already in use, modify the port mapping in `docker-compose.yml`:
+```yaml
+ports:
+  - "8081:80"  # Change 8080 to your preferred port
+```
 
-We will have a single web page with a tabbed menu for this section of the CRM.
+### Database Connection Issues
+
+1. Ensure the database container is running:
+   ```bash
+   docker-compose ps
+   ```
+
+2. Check database logs:
+   ```bash
+   docker-compose logs db
+   ```
+
+3. Verify database credentials in `phpGrid_Lite/conf.php`
+
+### Permission Issues
+
+If you encounter permission issues, rebuild the containers:
+```bash
+docker-compose down
+docker-compose up -d --build
+```
+
+## License
+
+[Add your license information here]
+
+## Contributing
+
+[Add contribution guidelines here]

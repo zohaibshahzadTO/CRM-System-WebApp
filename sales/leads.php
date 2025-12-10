@@ -1,13 +1,20 @@
 <?php
+  use phpCtrl\C_DataGrid;
+  require_once('../phpGrid_Lite/conf.php');
+  include_once('../inc/head.php');
+?>
+
+<?php 
+  $currentPage = 'leads';
+  include_once('../inc/menu.php'); 
+?>
+
+<h3>Leads</h3>
+
+<?php
   $dg = new C_DataGrid("SELECT * FROM contact", "id", "contact");
-  $dg -> set_query_filter("Status = 1 && sales_rep = 1"); // Display only leads, Status = 1 and only for current sales person
-
-  // the detail grid displays notes about a lead
-
-  $sdg = new C_DataGrid("SELECT * FROM notes", "id", "notes");
-  $sdg = set_query_filter("sales_rep = 1");
-  $sdg->enable_edit();
-
-  $dg -> set_masterdetail($sdg, 'Contact', 'id');
+  $dg -> set_query_filter("Status = 1 && sales_rep = 1");
   $dg -> display();
- ?>
+?>
+
+<?php include_once('../inc/footer.php'); ?>
